@@ -64,18 +64,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);ou
 </nav>
 
 <section id="sched" class="on">
-  <form class="card" id="sForm">
-    <h2>Add a class</h2>
-    <div class="fg">
-      <div><label for="sSub">Subject</label><input id="sSub" required maxlength="40" placeholder="e.g., Calculus 1"></div>
-      <div><label for="sDay">Day</label><select id="sDay"></select></div>
-      <div><label for="sStart">Start</label><input id="sStart" type="time" required></div>
-      <div><label for="sEnd">End</label><input id="sEnd" type="time" required></div>
-      <div><label for="sRoom">Room</label><input id="sRoom" maxlength="20" placeholder="Optional"></div>
-      <button class="btn" type="submit">Add</button>
-    </div>
-    <p class="note" id="sErr" style="margin:8px 0 0"></p>
-  </form>
+  <h2>BSED 2C · 2nd Semester</h2>
   <div class="days" id="days"></div>
 </section>
 
@@ -119,7 +108,25 @@ const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const YEARS=['1st Year','2nd Year','3rd Year','4th Year','5th Year'];
 const COLORS=['#e0246f','#ff6fa5','#c2255c','#f783ac','#d6336c','#e64980','#fa5252'];
 let profile=Object.assign({name:'Your Name',year:'1st Year',course:'Your Course',pic:''},store.get('sp_profile',{}));
-let sched=store.get('sp_sched',[]);
+const sched=Object.freeze([
+  ['Monday','11:00','13:00','PATHFit 4','Gym (Right Side)'],
+  ['Monday','13:00','14:30','Calculus 1 with Analytic Geometry','RH 406'],
+  ['Monday','16:00','17:30','Assessment of Learning 1','RH 406'],
+  ['Monday','17:30','19:00','The Contemporary World','RH 406'],
+  ['Tuesday','08:30','10:00','Number Theory','RH 303'],
+  ['Tuesday','10:00','11:30','Values Education','RH 406'],
+  ['Tuesday','13:00','14:30','The Contemporary World','RH 406'],
+  ['Tuesday','14:30','16:00','The Teacher and the Community, School Culture, and Organizational Leadership','TBA'],
+  ['Tuesday','16:00','17:30','Linear Algebra','RH 406'],
+  ['Wednesday','08:30','10:00','Number Theory','RH 406'],
+  ['Wednesday','12:00','14:30','Calculus 1 with Analytic Geometry','RH 406'],
+  ['Wednesday','14:30','16:00','The Teacher and the Community, School Culture, and Organizational Leadership',''],
+  ['Wednesday','17:00','20:00','Elementary Statistics and Probability','RH 406'],
+  ['Thursday','10:00','11:30','Values Education','RH 406'],
+  ['Thursday','13:00','14:30','Linear Algebra','RH 406'],
+  ['Thursday','14:30','16:00','Assessment of Learning 1','RH 406'],
+  ['Thursday','16:00','17:00','Homeroom','Sir Louis Robert Dixon']
+].map(([day,start,end,subject,room])=>Object.freeze({day,start,end,subject,room})));
 let grades=store.get('sp_grades',[{s:'',u:3,g:''}]);
 let draft=Object.assign({},profile);
 
@@ -142,28 +149,16 @@ function drawHeader(){
 }
 
 /* Schedule */
-$('#sDay').innerHTML=DAYS.map(d=>`<option>${d}</option>`).join('');
+
 function drawSched(){
   const today=DAYS[(new Date().getDay()+6)%7];
   $('#days').innerHTML=DAYS.map(d=>{
     const items=sched.filter(x=>x.day===d).sort((a,b)=>a.start.localeCompare(b.start));
-    const body=items.length?items.map(x=>`<div class="cls" style="border-left-color:${col(x.subject)}"><b>${esc(x.subject)}</b><span>${t12(x.start)} – ${t12(x.end)}</span>${x.room?`<span>${esc(x.room)}</span>`:''}<button class="x" data-id="${x.id}" aria-label="Delete class">×</button></div>`).join(''):'<p class="empty">No class</p>';
+    const body=items.length?items.map(x=>`<div class="cls" style="border-left-color:${col(x.subject)}"><b>${esc(x.subject)}</b><span>${t12(x.start)} – ${t12(x.end)}</span>${x.room?`<span>${esc(x.room)}</span>`:''}</div>`).join(''):'<p class="empty">No class</p>';
     return `<div class="day${d===today?' today':''}"><h3>${d.slice(0,3)}</h3>${body}</div>`;
   }).join('');
 }
-$('#sForm').onsubmit=e=>{
-  e.preventDefault();
-  const start=$('#sStart').value,end=$('#sEnd').value;
-  if(end<=start){$('#sErr').textContent='End time must be after the start time.';return}
-  $('#sErr').textContent='';
-  sched.push({id:Date.now(),subject:$('#sSub').value.trim(),day:$('#sDay').value,start,end,room:$('#sRoom').value.trim()});
-  store.set('sp_sched',sched);drawSched();
-  $('#sSub').value='';$('#sRoom').value='';$('#sSub').focus();
-};
-$('#days').onclick=e=>{
-  const id=e.target.dataset.id;if(!id)return;
-  sched=sched.filter(x=>String(x.id)!==id);store.set('sp_sched',sched);drawSched();
-};
+
 
 /* GWA */
 function calc(){
