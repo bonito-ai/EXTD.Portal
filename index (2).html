@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Portal</title>
+<style>
+:root{--bg:#fff0f6;--card:#fff;--text:#4a1d33;--muted:#9a5b77;--line:#ffd0e3;--accent:#e0246f;--accent-t:#fff;--danger:#c2255c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#ffe0ee 0,#fff5f9 280px,#fff 100%) fixed;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:14px;padding:18px;background:linear-gradient(135deg,#f0488c,#e0246f);color:#fff;border-radius:20px;box-shadow:0 8px 22px rgba(240,72,140,.3)}
+.av{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-t);display:grid;place-items:center;font-weight:700;font-size:20px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+header .av{background:#fff;color:#e0246f}
+header h1{margin:0;font-size:1.15rem}
+header p{margin:0;color:rgba(255,255,255,.92);font-size:.9rem}
+nav{display:flex;gap:6px;margin:14px 0;overflow-x:auto}
+nav button{flex:1;min-width:max-content;padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-t);border-color:var(--accent);box-shadow:0 4px 12px rgba(240,72,140,.35)}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(240,72,140,.1)}
+h2{margin:0 0 12px;font-size:1.05rem}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.btn{padding:10px 16px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-t);font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:90px;box-shadow:0 3px 10px rgba(240,72,140,.08)}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.day h3{margin:0 0 8px;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cls{position:relative;border-left:4px solid;background:var(--bg);border-radius:8px;padding:6px 26px 6px 8px;margin-bottom:6px;font-size:.85rem}
+.cls b{display:block}.cls span{display:block;color:var(--muted);font-size:.78rem}
+.x{background:none;border:0;color:var(--danger);font-size:1.2rem;cursor:pointer;line-height:1;padding:4px}
+.cls .x{position:absolute;top:2px;right:2px}
+.empty{color:var(--muted);font-size:.8rem;margin:0}
+.grow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.res{text-align:center;padding:18px}
+.res .n{font-size:3rem;font-weight:800;color:var(--accent);line-height:1.1}
+.res p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.note{color:var(--muted);font-size:.8rem}
+.pr{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pr .av{width:96px;height:96px;font-size:34px}
+.pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.ok{color:var(--accent);font-weight:600;margin-left:10px}
+.pcard{position:relative}
+.pencil{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(240,72,140,.25)}
+.pv{text-align:center;padding:10px 0 6px}
+.pv .av{width:110px;height:110px;font-size:38px;margin:0 auto 10px}
+.pv h2{margin:0;font-size:1.3rem}
+.pv p{margin:2px 0;color:var(--muted)}
+.pv .ok{color:var(--accent);font-weight:600;margin:8px 0 0}
+@media(max-width:520px){.grow{grid-template-columns:1fr 1fr auto}.grow input:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="av" id="hAv"></div>
+  <div><h1 id="hName"></h1><p id="hSub"></p></div>
+</header>
+<nav role="tablist">
+  <button role="tab" data-t="sched" aria-selected="true">📅 Schedule</button>
+  <button role="tab" data-t="gwa" aria-selected="false">🧮 GWA Calculator</button>
+  <button role="tab" data-t="prof" aria-selected="false">👤 Profile</button>
+</nav>
+
+<section id="sched" class="on">
+  <h2>BSED 2C · 2nd Semester</h2>
+  <div class="days" id="days"></div>
+</section>
+
+<section id="gwa">
+  <div class="card">
+    <h2>Grades</h2>
+    <div id="rows"></div>
+    <button class="btn ghost" id="addRow" type="button">+ Add subject</button>
+    <button class="btn ghost" id="clrRows" type="button">Clear all</button>
+    <p class="note">Philippine scale: 1.00 is the highest and 5.00 is a failing grade. GWA = sum of (grade × units) ÷ total units.</p>
+  </div>
+  <div class="card res"><div class="n" id="gwaN">—</div><p id="gwaS"></p></div>
+</section>
+
+<section id="prof">
+  <div class="card pcard">
+    <button class="pencil" id="edit" type="button" aria-label="Edit profile" title="Edit profile">✏️</button>
+    <div class="pv" id="view">
+      <div class="av" id="vAv"></div>
+      <h2 id="vName"></h2>
+      <p id="vYear"></p>
+      <p id="vCourse"></p>
+      <p class="ok" id="saved"></p>
+    </div>
+    <div id="editor" hidden>
+    <h2>Edit profile</h2>
+    <div class="pr">
+      <div class="av" id="pAv"></div>
+      <div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <button class="btn" id="pick" type="button">Change picture</button>
+        <button class="btn ghost" id="rmPic" type="button">Remove</button>
+      </div>
+    </div>
+    <div class="pf">
+      <div><label for="pName">Name</label><input id="pName" maxlength="50"></div>
+      <div><label for="pYear">Year level</label><select id="pYear"></select></div>
+      <div><label for="pCourse">Course</label><input id="pCourse" maxlength="60" placeholder="e.g., BS Information Technology"></div>
+    </div>
+    <button class="btn" id="save" type="button">Save</button>
+    <button class="btn ghost" id="cancel" type="button">Cancel</button>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const YEARS=['1st Year','2nd Year','3rd Year','4th Year','5th Year'];
+const COLORS=['#e0246f','#ff6fa5','#c2255c','#f783ac','#d6336c','#e64980','#fa5252'];
+let profile=Object.assign({name:'Your Name',year:'1st Year',course:'Your Course',pic:''},store.get('sp_profile',{}));
+const sched=Object.freeze([
+  ['Monday','11:00','13:00','PATHFit 4','Gym (Right Side)'],
+  ['Monday','13:00','14:30','Calculus 1 with Analytic Geometry','RH 406'],
+  ['Monday','16:00','17:30','Assessment of Learning 1','RH 406'],
+  ['Monday','17:30','19:00','The Contemporary World','RH 406'],
+  ['Tuesday','08:30','10:00','Number Theory','RH 303'],
+  ['Tuesday','10:00','11:30','Values Education','RH 406'],
+  ['Tuesday','13:00','14:30','The Contemporary World','RH 406'],
+  ['Tuesday','14:30','16:00','The Teacher and the Community, School Culture, and Organizational Leadership','TBA'],
+  ['Tuesday','16:00','17:30','Linear Algebra','RH 406'],
+  ['Wednesday','08:30','10:00','Number Theory','RH 406'],
+  ['Wednesday','12:00','14:30','Calculus 1 with Analytic Geometry','RH 406'],
+  ['Wednesday','14:30','16:00','The Teacher and the Community, School Culture, and Organizational Leadership',''],
+  ['Wednesday','17:00','20:00','Elementary Statistics and Probability','RH 406'],
+  ['Thursday','10:00','11:30','Values Education','RH 406'],
+  ['Thursday','13:00','14:30','Linear Algebra','RH 406'],
+  ['Thursday','14:30','16:00','Assessment of Learning 1','RH 406'],
+  ['Thursday','16:00','17:00','Homeroom','Sir Louis Robert Dixon']
+].map(([day,start,end,subject,room])=>Object.freeze({day,start,end,subject,room})));
+let grades=store.get('sp_grades',[{s:'',u:3,g:''}]);
+let draft=Object.assign({},profile);
+
+const initials=n=>(n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('')||'?').toUpperCase();
+function setAv(el,p){el.textContent='';if(p.pic){const i=document.createElement('img');i.alt='';i.src=p.pic;el.appendChild(i)}else el.textContent=initials(p.name)}
+const col=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const t12=t=>{const [h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
+
+/* Tabs */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+});
+
+/* Header */
+function drawHeader(){
+  setAv($('#hAv'),profile);
+  $('#hName').textContent=profile.name;
+  $('#hSub').textContent=profile.year+' · '+profile.course;
+}
+
+/* Schedule */
+
+function drawSched(){
+  const today=DAYS[(new Date().getDay()+6)%7];
+  $('#days').innerHTML=DAYS.map(d=>{
+    const items=sched.filter(x=>x.day===d).sort((a,b)=>a.start.localeCompare(b.start));
+    const body=items.length?items.map(x=>`<div class="cls" style="border-left-color:${col(x.subject)}"><b>${esc(x.subject)}</b><span>${t12(x.start)} – ${t12(x.end)}</span>${x.room?`<span>${esc(x.room)}</span>`:''}</div>`).join(''):'<p class="empty">No class</p>';
+    return `<div class="day${d===today?' today':''}"><h3>${d.slice(0,3)}</h3>${body}</div>`;
+  }).join('');
+}
+
+
+/* GWA */
+function calc(){
+  let tu=0,tw=0,n=0;
+  grades.forEach(r=>{const u=parseFloat(r.u),g=parseFloat(r.g);if(u>0&&g>=1&&g<=5){tu+=u;tw+=u*g;n++}});
+  $('#gwaN').textContent=tu?(tw/tu).toFixed(2):'—';
+  $('#gwaS').textContent=tu?`${n} subject${n===1?'':'s'} · ${tu} units`:'Enter units and grades to see your GWA';
+}
+function drawRows(){
+  $('#rows').innerHTML=grades.map((r,i)=>`<div class="grow"><input data-i="${i}" data-k="s" placeholder="Subject (optional)" value="${esc(r.s)}" aria-label="Subject"><input data-i="${i}" data-k="u" type="number" min="0" step="0.5" placeholder="Units" value="${esc(r.u)}" aria-label="Units"><input data-i="${i}" data-k="g" type="number" min="1" max="5" step="0.25" placeholder="Grade" value="${esc(r.g)}" aria-label="Grade"><button class="x" data-del="${i}" aria-label="Remove subject">×</button></div>`).join('');
+  calc();
+}
+$('#rows').oninput=e=>{
+  const {i,k}=e.target.dataset;if(i===undefined)return;
+  grades[i][k]=e.target.value;store.set('sp_grades',grades);calc();
+};
+$('#rows').onclick=e=>{
+  const d=e.target.dataset.del;if(d===undefined)return;
+  grades.splice(+d,1);if(!grades.length)grades.push({s:'',u:3,g:''});
+  store.set('sp_grades',grades);drawRows();
+};
+$('#addRow').onclick=()=>{grades.push({s:'',u:3,g:''});store.set('sp_grades',grades);drawRows()};
+$('#clrRows').onclick=()=>{grades=[{s:'',u:3,g:''}];store.set('sp_grades',grades);drawRows()};
+
+/* Profile */
+$('#pYear').innerHTML=YEARS.map(y=>`<option>${y}</option>`).join('');
+function drawProfile(){
+  setAv($('#pAv'),draft);
+  $('#pName').value=draft.name;$('#pYear').value=draft.year;$('#pCourse').value=draft.course;
+}
+$('#pick').onclick=()=>$('#file').click();
+$('#rmPic').onclick=()=>{draft.pic='';setAv($('#pAv'),{name:$('#pName').value,pic:''})};
+$('#pName').oninput=()=>{if(!draft.pic)setAv($('#pAv'),{name:$('#pName').value,pic:''})};
+$('#file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{
+    const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;
+    c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);
+    draft.pic=c.toDataURL('image/jpeg',.85);setAv($('#pAv'),draft);
+  };im.src=r.result};
+  r.readAsDataURL(f);
+};
+$('#save').onclick=()=>{
+  draft.name=$('#pName').value.trim()||'Your Name';
+  draft.year=$('#pYear').value;
+  draft.course=$('#pCourse').value.trim()||'Your Course';
+  profile=Object.assign({},draft);store.set('sp_profile',profile);
+  drawHeader();drawView();setEdit(false);
+  $('#saved').textContent='Saved ✓';setTimeout(()=>$('#saved').textContent='',2000);
+};
+
+function drawView(){
+  setAv($('#vAv'),profile);
+  $('#vName').textContent=profile.name;
+  $('#vYear').textContent=profile.year;
+  $('#vCourse').textContent=profile.course;
+}
+function setEdit(on){$('#editor').hidden=!on;$('#view').hidden=on;$('#edit').hidden=on}
+$('#edit').onclick=()=>{draft=Object.assign({},profile);drawProfile();setEdit(true)};
+$('#cancel').onclick=()=>{draft=Object.assign({},profile);drawProfile();setEdit(false)};
+
+drawHeader();drawView();drawSched();drawRows();drawProfile();
+</script>
+</body>
+</html>
